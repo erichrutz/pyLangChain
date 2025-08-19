@@ -155,11 +155,27 @@ def get_weather_tool():
     return weather
 ```
 
+## Testing
+
+Run the comprehensive test suite to verify all functionality:
+
+```bash
+python3 test_suite.py
+```
+
+The test suite covers:
+- CLI commands and help system
+- Calculator tool functionality and security
+- Dynamic prompt system
+- Agent creation and management
+- Tool generator integration
+- Module imports and file structure
+
 ## Contributing
 
 1. Create new tools using the template generator
 2. Follow the existing code patterns and security practices
-3. Test your tools thoroughly
+3. Run the test suite before committing changes
 4. Update documentation as needed
 
 ## Security Considerations

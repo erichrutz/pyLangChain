@@ -13,6 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **List prompt files**: `python3 main.py list-prompts`
 
 ### Testing
+- **Run full test suite**: `python3 test_suite.py`
 - **Test calculator tool**: `python3 -c "from tools.calculator import get_calculator_tool; tool = get_calculator_tool(); print(tool('2+2*3'))"`
 - **Test tool generation**: `python3 main.py create-tool test_tool`
 
