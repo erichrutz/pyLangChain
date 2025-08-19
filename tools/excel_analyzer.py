@@ -171,6 +171,16 @@ class ExcelAnalyzer:
                     if col in df.columns and pd.api.types.is_numeric_dtype(df[col]):
                         results[op] = float(df[col].mean())
                 
+                elif op.startswith('min_'):
+                    col = op[4:]
+                    if col in df.columns and pd.api.types.is_numeric_dtype(df[col]):
+                        results[op] = float(df[col].min())
+                
+                elif op.startswith('max_'):
+                    col = op[4:]
+                    if col in df.columns and pd.api.types.is_numeric_dtype(df[col]):
+                        results[op] = float(df[col].max())
+                
                 elif op.startswith('count_'):
                     col = op[6:]
                     if col in df.columns:
@@ -180,6 +190,28 @@ class ExcelAnalyzer:
                     col = op[7:]
                     if col in df.columns:
                         results[op] = df[col].nunique()
+                
+                elif op.startswith('top_'):
+                    # Find row with maximum value in specified column
+                    col = op[4:]
+                    if col in df.columns and pd.api.types.is_numeric_dtype(df[col]):
+                        max_idx = df[col].idxmax()
+                        max_row = df.loc[max_idx]
+                        results[op] = {
+                            'value': float(max_row[col]),
+                            'row_data': max_row.to_dict()
+                        }
+                
+                elif op.startswith('bottom_'):
+                    # Find row with minimum value in specified column
+                    col = op[7:]
+                    if col in df.columns and pd.api.types.is_numeric_dtype(df[col]):
+                        min_idx = df[col].idxmin()
+                        min_row = df.loc[min_idx]
+                        results[op] = {
+                            'value': float(min_row[col]),
+                            'row_data': min_row.to_dict()
+                        }
                 
                 elif op == 'total_rows':
                     results[op] = len(df)
@@ -201,13 +233,28 @@ def excel_analyzer(query: str) -> str:
     
     Args:
         query: Analysis request in format: "filename.xlsx [sheet_name] [operations]"
+               
+               Basic operations:
+               - sum_ColumnName - Sum values in column
+               - avg_ColumnName - Average of column values  
+               - min_ColumnName - Minimum value in column
+               - max_ColumnName - Maximum value in column
+               - count_ColumnName - Count non-null values
+               - unique_ColumnName - Count unique values
+               - top_ColumnName - Find row with maximum value (returns full record)
+               - bottom_ColumnName - Find row with minimum value (returns full record)
+               
                Examples:
-               - "sales_data.xlsx" - Basic analysis
-               - "financial_report.xlsx Revenue" - Analyze specific sheet
-               - "employee_data.xlsx sum_Salary,avg_Experience_Years" - Perform operations
+               - "employee_data.xlsx" - Basic analysis of columns and data types
+               - "employee_data.xlsx top_Salary" - Find employee with highest salary
+               - "financial_report.xlsx Revenue sum_Revenue,avg_Revenue" - Analyze Revenue sheet
+               - "sales_data.xlsx max_Amount,min_Amount" - Get max/min amounts
+               
+               For questions like "Who has the largest salary?", use "top_Salary" operation.
+               For questions like "Who has the smallest value?", use "bottom_ColumnName" operation.
     
     Returns:
-        str: JSON string with analysis results
+        str: JSON string with analysis results including full row data for top_/bottom_ operations
     """
     try:
         analyzer = ExcelAnalyzer()
@@ -218,7 +265,9 @@ def excel_analyzer(query: str) -> str:
             return "Error: Please specify a filename"
         
         filename = parts[0]
-        sheet_name = parts[1] if len(parts) > 1 and not parts[1].startswith('sum_') and not parts[1].startswith('avg_') and not parts[1].startswith('count_') and not parts[1].startswith('unique_') else None
+        # Check if second part is an operation or sheet name
+        operation_prefixes = ['sum_', 'avg_', 'count_', 'unique_', 'min_', 'max_', 'top_', 'bottom_']
+        sheet_name = parts[1] if len(parts) > 1 and not any(parts[1].startswith(prefix) for prefix in operation_prefixes) else None
         
         # Extract operations
         operations = []
