@@ -1,5 +1,5 @@
 """
-LangChain agent with calculator tool integration
+Generic LangChain agent with extensible tool integration
 """
 
 from langchain.agents import create_tool_calling_agent, AgentExecutor
@@ -10,7 +10,7 @@ from prompts.prompt_config import prompt_config
 import os
 
 
-class CalculatorAgent:
+class LangChainAgent:
     def __init__(self, custom_prompt: str = None):
         self.llm = ChatOpenAI(
             model="gpt-3.5-turbo",
@@ -18,7 +18,7 @@ class CalculatorAgent:
             api_key=os.getenv("OPENAI_API_KEY")
         )
         
-        # Initialize tools
+        # Initialize tools (can be extended with additional tools)
         self.tools = [get_calculator_tool()]
         
         # Load system prompt from file or use custom prompt
@@ -89,8 +89,39 @@ class CalculatorAgent:
     def list_available_prompts(self) -> list[str]:
         """List all available prompt files."""
         return prompt_config.list_available_prompts()
+    
+    def _reinitialize_agent(self):
+        """Reinitialize the agent with current tools and prompt."""
+        agent = create_tool_calling_agent(self.llm, self.tools, self.prompt)
+        self.agent_executor = AgentExecutor(
+            agent=agent,
+            tools=self.tools,
+            verbose=True,
+            handle_parsing_errors=True,
+            max_iterations=3
+        )
+    
+    def add_tool(self, tool):
+        """Add a tool to the agent's toolkit."""
+        self.tools.append(tool)
+        self._reinitialize_agent()
+    
+    def remove_tool(self, tool_name: str):
+        """Remove a tool from the agent's toolkit by name."""
+        self.tools = [tool for tool in self.tools if tool.name != tool_name]
+        self._reinitialize_agent()
+    
+    def get_tool_names(self) -> list[str]:
+        """Get list of all tool names currently loaded."""
+        return [tool.name for tool in self.tools]
 
 
 def create_agent(custom_prompt: str = None):
     """Factory function to create agent instance."""
-    return CalculatorAgent(custom_prompt)
+    return LangChainAgent(custom_prompt)
+
+def add_tool_to_agent(agent: LangChainAgent, tool):
+    """Add a tool to an existing agent and reinitialize."""
+    agent.tools.append(tool)
+    agent._reinitialize_agent()  # Reinitialize with new tools
+    return agent

@@ -3,7 +3,7 @@ Interactive chat mode for the LangChain agent
 """
 
 import click
-from agents.calculator_agent import create_agent
+from agents.langchain_agent import create_agent
 
 
 def start_chat():

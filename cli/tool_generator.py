@@ -39,7 +39,7 @@ def get_{tool_name_lower}_tool():
 '''
 
 AGENT_UPDATE_TEMPLATE = '''
-# To integrate this tool into your agent, add the following to agents/calculator_agent.py:
+# To integrate this tool into your agent, add the following to agents/langchain_agent.py:
 
 # 1. Import the new tool:
 from tools.{tool_name_lower} import get_{tool_name_lower}_tool
@@ -49,6 +49,11 @@ self.tools = [
     get_calculator_tool(),
     get_{tool_name_lower}_tool(),  # Add this line
 ]
+
+# Or dynamically add to an existing agent:
+from agents.langchain_agent import create_agent
+agent = create_agent()
+agent.add_tool(get_{tool_name_lower}_tool())
 '''
 
 

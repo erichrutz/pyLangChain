@@ -184,19 +184,19 @@ class TestSuite:
     # Agent System Tests
     def test_agent_creation(self):
         """Test agent creation."""
-        from agents.calculator_agent import create_agent
+        from agents.langchain_agent import create_agent
         agent = create_agent()
         return agent is not None and hasattr(agent, 'chat')
 
     def test_agent_tools_loading(self):
         """Test agent has tools loaded."""
-        from agents.calculator_agent import create_agent
+        from agents.langchain_agent import create_agent
         agent = create_agent()
         return len(agent.tools) > 0 and any(tool.name == 'calculator' for tool in agent.tools)
 
     def test_agent_custom_prompt(self):
         """Test agent creation with custom prompt."""
-        from agents.calculator_agent import create_agent
+        from agents.langchain_agent import create_agent
         custom_prompt = "You are a test assistant."
         agent = create_agent(custom_prompt)
         current_prompt = agent.get_current_prompt()
@@ -204,7 +204,7 @@ class TestSuite:
 
     def test_agent_prompt_reload(self):
         """Test agent prompt reload functionality."""
-        from agents.calculator_agent import create_agent
+        from agents.langchain_agent import create_agent
         agent = create_agent()
         initial_prompt = agent.get_current_prompt()
         agent.reload_prompt()
@@ -214,10 +214,34 @@ class TestSuite:
 
     def test_agent_list_available_prompts(self):
         """Test agent can list available prompts."""
-        from agents.calculator_agent import create_agent
+        from agents.langchain_agent import create_agent
         agent = create_agent()
         prompts = agent.list_available_prompts()
         return isinstance(prompts, list) and len(prompts) > 0
+
+    def test_agent_tool_management(self):
+        """Test agent tool add/remove functionality."""
+        from agents.langchain_agent import create_agent
+        from tools.calculator import get_calculator_tool
+        
+        agent = create_agent()
+        initial_count = len(agent.tools)
+        initial_names = agent.get_tool_names()
+        
+        # Test getting tool names
+        if 'calculator' not in initial_names:
+            return False
+        
+        # Test removing a tool
+        agent.remove_tool('calculator')
+        after_remove = len(agent.tools)
+        
+        # Test adding a tool back
+        agent.add_tool(get_calculator_tool())
+        after_add = len(agent.tools)
+        
+        return (after_remove == initial_count - 1 and 
+                after_add == initial_count)
 
     # Integration Tests
     def test_module_imports(self):
@@ -227,7 +251,7 @@ class TestSuite:
             'cli.chat',
             'cli.config',
             'cli.tool_generator',
-            'agents.calculator_agent',
+            'agents.langchain_agent',
             'tools.calculator',
             'prompts.prompt_config'
         ]
@@ -335,6 +359,7 @@ class TestSuite:
         self.run_test("Agent Custom Prompt", self.test_agent_custom_prompt)
         self.run_test("Agent Prompt Reload", self.test_agent_prompt_reload)
         self.run_test("Agent List Available Prompts", self.test_agent_list_available_prompts)
+        self.run_test("Agent Tool Management", self.test_agent_tool_management)
         
         # Integration Tests
         print("\n🔗 Integration Tests")

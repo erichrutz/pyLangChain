@@ -82,7 +82,7 @@ pyLangChain/
 │   └── tool_generator.py # Tool template generator
 ├── agents/                # LangChain agents
 │   ├── __init__.py
-│   └── calculator_agent.py # Main agent with calculator tool
+│   └── langchain_agent.py # Generic agent with extensible tools
 ├── tools/                 # LangChain tools
 │   ├── __init__.py
 │   └── calculator.py     # Calculator tool implementation
@@ -94,11 +94,25 @@ pyLangChain/
 
 ## Available Tools
 
+The framework comes with a built-in calculator tool and supports easy addition of custom tools:
+
 ### Calculator Tool
 - Performs mathematical calculations
 - Supports basic operations: +, -, *, /, parentheses
 - Includes security measures to prevent code injection
 - Handles division by zero and invalid expressions
+
+### Adding Tools to Agent
+You can add tools dynamically to any agent:
+
+```python
+from agents.langchain_agent import create_agent
+from tools.your_tool import get_your_tool
+
+agent = create_agent()
+agent.add_tool(get_your_tool())
+print(agent.get_tool_names())  # See all loaded tools
+```
 
 ## Creating Custom Tools
 

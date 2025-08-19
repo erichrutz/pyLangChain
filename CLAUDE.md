@@ -24,10 +24,10 @@ This is a **LangChain AI Agent Framework** that provides a CLI interface for int
 ### Core Components
 
 **Agent System** (`agents/`):
-- `CalculatorAgent` class uses LangChain's `create_tool_calling_agent` with `AgentExecutor`
+- `LangChainAgent` class uses LangChain's `create_tool_calling_agent` with `AgentExecutor`
 - Uses ChatOpenAI with gpt-3.5-turbo model
 - Implements tool calling pattern with prompt template for system/human/agent_scratchpad messaging
-- Tools are registered in `self.tools` list in the agent's `__init__` method
+- Tools are registered in `self.tools` list with dynamic add/remove capabilities
 
 **Tool System** (`tools/`):
 - Tools use LangChain's `@tool` decorator (modern approach, not `BaseTool` class)
@@ -87,11 +87,12 @@ When adding tools, follow this exact pattern:
 
 1. **Use tool generator**: `python3 main.py create-tool <name>`
 2. **Implement logic** in the generated `@tool` decorated function
-3. **Update agent**: Add import and tool to `agents/calculator_agent.py`:
+3. **Update agent**: Add import and tool to `agents/langchain_agent.py`:
    ```python
    from tools.new_tool import get_new_tool_tool
    # In __init__:
    self.tools = [get_calculator_tool(), get_new_tool_tool()]
+   # Or dynamically: agent.add_tool(get_new_tool_tool())
    ```
 4. **Test standalone**: Use the generated example file
 
