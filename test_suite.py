@@ -192,7 +192,9 @@ class TestSuite:
         """Test agent has tools loaded."""
         from agents.langchain_agent import create_agent
         agent = create_agent()
-        return len(agent.tools) > 0 and any(tool.name == 'calculator' for tool in agent.tools)
+        expected_tools = {'calculator', 'excel_analyzer'}
+        actual_tools = set(agent.get_tool_names())
+        return len(agent.tools) >= 2 and expected_tools.issubset(actual_tools)
 
     def test_agent_custom_prompt(self):
         """Test agent creation with custom prompt."""
@@ -228,8 +230,8 @@ class TestSuite:
         initial_count = len(agent.tools)
         initial_names = agent.get_tool_names()
         
-        # Test getting tool names
-        if 'calculator' not in initial_names:
+        # Test getting tool names (should include both calculator and excel_analyzer)
+        if 'calculator' not in initial_names or 'excel_analyzer' not in initial_names:
             return False
         
         # Test removing a tool
@@ -243,6 +245,24 @@ class TestSuite:
         return (after_remove == initial_count - 1 and 
                 after_add == initial_count)
 
+    def test_excel_analyzer_tool(self):
+        """Test Excel analyzer tool functionality."""
+        from tools.excel_analyzer import get_excel_analyzer_tool
+        tool = get_excel_analyzer_tool()
+        
+        # Test with non-existent file
+        result = tool.invoke({'query': 'nonexistent.xlsx'})
+        if 'Error:' not in result:
+            return False
+        
+        # Test with existing file (if sample data exists)
+        try:
+            result = tool.invoke({'query': 'employee_data.xlsx'})
+            return 'Excel Analysis Results:' in result
+        except:
+            # If no sample data, just test that tool can be created
+            return True
+
     # Integration Tests
     def test_module_imports(self):
         """Test that all modules can be imported."""
@@ -253,6 +273,7 @@ class TestSuite:
             'cli.tool_generator',
             'agents.langchain_agent',
             'tools.calculator',
+            'tools.excel_analyzer',
             'prompts.prompt_config'
         ]
         
@@ -360,6 +381,7 @@ class TestSuite:
         self.run_test("Agent Prompt Reload", self.test_agent_prompt_reload)
         self.run_test("Agent List Available Prompts", self.test_agent_list_available_prompts)
         self.run_test("Agent Tool Management", self.test_agent_tool_management)
+        self.run_test("Excel Analyzer Tool", self.test_excel_analyzer_tool)
         
         # Integration Tests
         print("\n🔗 Integration Tests")

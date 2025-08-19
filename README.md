@@ -6,6 +6,7 @@ A command-line interface for interacting with a LangChain-powered AI agent that 
 
 - 🤖 Interactive chat mode with AI agent
 - 🔢 Built-in calculator tool for mathematical operations
+- 📊 Excel analysis tool with smart column detection
 - 🛠️ Template generator for creating new tools
 - 💾 Conversation memory management
 - 🔐 Secure OpenAI API key configuration
@@ -85,11 +86,15 @@ pyLangChain/
 │   └── langchain_agent.py # Generic agent with extensible tools
 ├── tools/                 # LangChain tools
 │   ├── __init__.py
-│   └── calculator.py     # Calculator tool implementation
-└── prompts/               # Dynamic prompt system
-    ├── __init__.py
-    ├── prompt_config.py  # Prompt management system
-    └── system_prompt.md  # Customizable system prompt
+│   ├── calculator.py     # Calculator tool implementation
+│   └── excel_analyzer.py # Excel analysis tool
+├── prompts/               # Dynamic prompt system
+│   ├── __init__.py
+│   ├── prompt_config.py  # Prompt management system
+│   └── system_prompt.md  # Customizable system prompt
+└── data/                  # Excel files for analysis
+    ├── README.md         # Data folder documentation
+    └── *.xlsx            # Your Excel files
 ```
 
 ## Available Tools
@@ -101,6 +106,21 @@ The framework comes with a built-in calculator tool and supports easy addition o
 - Supports basic operations: +, -, *, /, parentheses
 - Includes security measures to prevent code injection
 - Handles division by zero and invalid expressions
+
+### Excel Analysis Tool
+- Analyzes Excel files (.xlsx, .xls, .csv) in the `data/` folder
+- **Smart column detection** - finds headers even if not in first row
+- Supports multiple sheets within Excel files
+- Basic column operations: sum, average, count, unique values
+- Provides data type analysis and statistics
+- Security: read-only access, no macro execution
+
+**Usage Examples:**
+```
+"Analyze the sales data in monthly_report.xlsx"
+"Show me the Revenue sheet from financial_report.xlsx with sum of Revenue"
+"Calculate average salary from employee_data.xlsx"
+```
 
 ### Adding Tools to Agent
 You can add tools dynamically to any agent:

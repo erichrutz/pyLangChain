@@ -6,6 +6,7 @@ from langchain.agents import create_tool_calling_agent, AgentExecutor
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
 from tools.calculator import get_calculator_tool
+from tools.excel_analyzer import get_excel_analyzer_tool
 from prompts.prompt_config import prompt_config
 import os
 
@@ -19,7 +20,7 @@ class LangChainAgent:
         )
         
         # Initialize tools (can be extended with additional tools)
-        self.tools = [get_calculator_tool()]
+        self.tools = [get_calculator_tool(), get_excel_analyzer_tool()]
         
         # Load system prompt from file or use custom prompt
         system_prompt = prompt_config.get_custom_prompt(custom_prompt)
