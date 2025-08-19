@@ -20,7 +20,7 @@ cd pyLangChain
 
 2. Install dependencies:
 ```bash
-pip install -r requirements.txt
+pip3 install -r requirements.txt
 ```
 
 3. Set up your OpenAI API key:
@@ -31,12 +31,12 @@ pip install -r requirements.txt
 
 ### Start the CLI tool
 ```bash
-python main.py --help
+python3 main.py --help
 ```
 
 ### Interactive Chat Mode
 ```bash
-python main.py chat
+python3 main.py chat
 ```
 
 In chat mode, you can:
@@ -49,7 +49,7 @@ In chat mode, you can:
 
 ### Create a New Tool
 ```bash
-python main.py create-tool my_new_tool
+python3 main.py create-tool my_new_tool
 ```
 
 This will generate:
@@ -90,7 +90,7 @@ pyLangChain/
 
 1. Generate a new tool template:
 ```bash
-python main.py create-tool weather
+python3 main.py create-tool weather
 ```
 
 2. Edit the generated tool file to implement your logic
@@ -100,24 +100,23 @@ python main.py create-tool weather
 ## Example Custom Tool Structure
 
 ```python
-from langchain.tools import BaseTool
-from typing import Type
-from pydantic import BaseModel, Field
+from langchain_core.tools import tool
 
-class WeatherInput(BaseModel):
-    location: str = Field(description="City or location for weather")
-
-class WeatherTool(BaseTool):
-    name = "weather"
-    description = "Get weather information for a location"
-    args_schema: Type[BaseModel] = WeatherInput
-
-    def _run(self, location: str) -> str:
-        # Your tool implementation here
-        return f"Weather for {location}: Sunny, 25°C"
+@tool
+def weather(location: str) -> str:
+    """Get weather information for a location.
+    
+    Args:
+        location: City or location for weather
+        
+    Returns:
+        str: Weather information
+    """
+    # Your tool implementation here
+    return f"Weather for {location}: Sunny, 25°C"
 
 def get_weather_tool():
-    return WeatherTool()
+    return weather
 ```
 
 ## Contributing
