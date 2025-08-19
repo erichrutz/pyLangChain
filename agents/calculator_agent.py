@@ -6,11 +6,12 @@ from langchain.agents import create_tool_calling_agent, AgentExecutor
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
 from tools.calculator import get_calculator_tool
+from prompts.prompt_config import prompt_config
 import os
 
 
 class CalculatorAgent:
-    def __init__(self):
+    def __init__(self, custom_prompt: str = None):
         self.llm = ChatOpenAI(
             model="gpt-3.5-turbo",
             temperature=0,
@@ -20,9 +21,12 @@ class CalculatorAgent:
         # Initialize tools
         self.tools = [get_calculator_tool()]
         
+        # Load system prompt from file or use custom prompt
+        system_prompt = prompt_config.get_custom_prompt(custom_prompt)
+        
         # Create prompt template
         self.prompt = ChatPromptTemplate.from_messages([
-            ("system", "You are a helpful assistant that can perform mathematical calculations using the calculator tool when needed."),
+            ("system", system_prompt),
             ("human", "{input}"),
             ("placeholder", "{agent_scratchpad}")
         ])
@@ -50,8 +54,43 @@ class CalculatorAgent:
     def reset_memory(self):
         """Reset the conversation memory (not implemented in this version)."""
         pass
+    
+    def reload_prompt(self):
+        """Reload the system prompt from file and reinitialize agent."""
+        # Clear prompt cache
+        prompt_config.reload_prompt()
+        
+        # Load updated prompt
+        system_prompt = prompt_config.load_system_prompt()
+        
+        # Create new prompt template
+        self.prompt = ChatPromptTemplate.from_messages([
+            ("system", system_prompt),
+            ("human", "{input}"),
+            ("placeholder", "{agent_scratchpad}")
+        ])
+        
+        # Recreate agent with new prompt
+        agent = create_tool_calling_agent(self.llm, self.tools, self.prompt)
+        
+        # Update agent executor
+        self.agent_executor = AgentExecutor(
+            agent=agent,
+            tools=self.tools,
+            verbose=True,
+            handle_parsing_errors=True,
+            max_iterations=3
+        )
+    
+    def get_current_prompt(self) -> str:
+        """Get the current system prompt being used."""
+        return self.prompt.messages[0].prompt.template
+    
+    def list_available_prompts(self) -> list[str]:
+        """List all available prompt files."""
+        return prompt_config.list_available_prompts()
 
 
-def create_agent():
+def create_agent(custom_prompt: str = None):
     """Factory function to create agent instance."""
-    return CalculatorAgent()
+    return CalculatorAgent(custom_prompt)

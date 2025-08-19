@@ -9,6 +9,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Start chat mode**: `python3 main.py chat`
 - **Create new tool**: `python3 main.py create-tool <tool_name>`
 - **Install dependencies**: `pip3 install -r requirements.txt`
+- **Show current prompt**: `python3 main.py show-prompt`
+- **List prompt files**: `python3 main.py list-prompts`
 
 ### Testing
 - **Test calculator tool**: `python3 -c "from tools.calculator import get_calculator_tool; tool = get_calculator_tool(); print(tool('2+2*3'))"`
@@ -33,8 +35,14 @@ This is a **LangChain AI Agent Framework** that provides a CLI interface for int
 
 **CLI System** (`cli/`):
 - Click-based command structure with subcommands
-- Interactive chat mode with conversation loop and special commands (help, reset, quit)
+- Interactive chat mode with conversation loop and special commands (help, reset, reload, quit)
 - Tool generator creates complete tool templates with integration instructions
+
+**Prompt System** (`prompts/`):
+- Dynamic prompt loading from `system_prompt.md`
+- Runtime prompt reloading without restart
+- Custom prompt support for agent initialization
+- Markdown-based prompt configuration with structured sections
 
 ### Key Design Patterns
 

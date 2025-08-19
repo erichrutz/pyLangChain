@@ -33,5 +33,26 @@ def create_tool(tool_name):
     from cli.tool_generator import generate_tool_template
     generate_tool_template(tool_name)
 
+@cli.command()
+def show_prompt():
+    """Show the current system prompt being used"""
+    from prompts.prompt_config import prompt_config
+    prompt = prompt_config.load_system_prompt()
+    click.echo("Current System Prompt:")
+    click.echo("-" * 50)
+    click.echo(prompt)
+
+@cli.command()
+def list_prompts():
+    """List all available prompt files"""
+    from prompts.prompt_config import prompt_config
+    prompts = prompt_config.list_available_prompts()
+    if prompts:
+        click.echo("Available prompt files:")
+        for prompt_file in prompts:
+            click.echo(f"  - {prompt_file}")
+    else:
+        click.echo("No custom prompt files found in prompts/ directory")
+
 if __name__ == "__main__":
     cli()

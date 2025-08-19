@@ -57,6 +57,16 @@ This will generate:
 - An example usage file
 - Integration instructions for adding it to the agent
 
+### Prompt Management
+```bash
+python3 main.py show-prompt     # Display current system prompt
+python3 main.py list-prompts    # List available prompt files
+```
+
+In chat mode:
+- Type `reload` to reload the prompt from file
+- Edit `prompts/system_prompt.md` to customize AI behavior
+
 ## Project Structure
 
 ```
@@ -73,9 +83,13 @@ pyLangChain/
 ├── agents/                # LangChain agents
 │   ├── __init__.py
 │   └── calculator_agent.py # Main agent with calculator tool
-└── tools/                 # LangChain tools
+├── tools/                 # LangChain tools
+│   ├── __init__.py
+│   └── calculator.py     # Calculator tool implementation
+└── prompts/               # Dynamic prompt system
     ├── __init__.py
-    └── calculator.py     # Calculator tool implementation
+    ├── prompt_config.py  # Prompt management system
+    └── system_prompt.md  # Customizable system prompt
 ```
 
 ## Available Tools
@@ -96,6 +110,28 @@ python3 main.py create-tool weather
 2. Edit the generated tool file to implement your logic
 
 3. Follow the integration instructions to add it to the agent
+
+## Customizing AI Behavior
+
+### Dynamic Prompt System
+The agent's behavior is controlled by a dynamic prompt system that can be customized:
+
+1. **Edit the system prompt**: Modify `prompts/system_prompt.md` to change how the AI behaves
+2. **Reload during chat**: Use the `reload` command in chat mode to apply changes
+3. **View current prompt**: Use `python3 main.py show-prompt` to see the active prompt
+
+### Prompt Structure
+The system prompt defines:
+- **Core capabilities** and available tools
+- **Interaction style** and personality
+- **Tool usage guidelines** and best practices
+- **Response format** and communication patterns
+
+Example customizations:
+- Change the AI's personality (formal, casual, educational)
+- Add domain-specific expertise
+- Modify tool usage patterns
+- Customize error handling approaches
 
 ## Example Custom Tool Structure
 

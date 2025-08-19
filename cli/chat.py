@@ -13,6 +13,7 @@ def start_chat():
     click.echo("🤖 LangChain AI Agent Chat Mode")
     click.echo("Type 'quit', 'exit', or 'bye' to end the conversation.")
     click.echo("Type 'reset' to clear conversation memory.")
+    click.echo("Type 'reload' to reload the system prompt from file.")
     click.echo("Type 'help' for available commands.")
     click.echo("-" * 50)
     
@@ -27,6 +28,10 @@ def start_chat():
             elif user_input.lower() == 'reset':
                 agent.reset_memory()
                 click.echo("Memory cleared! 🧹")
+                continue
+            elif user_input.lower() == 'reload':
+                agent.reload_prompt()
+                click.echo("Prompt reloaded from file! 🔄")
                 continue
             elif user_input.lower() == 'help':
                 show_help()
@@ -53,6 +58,7 @@ def show_help():
 Available Commands:
 - quit/exit/bye: Exit the chat
 - reset: Clear conversation memory
+- reload: Reload system prompt from file
 - help: Show this help message
 
 Available Tools:
@@ -64,5 +70,6 @@ Tips:
 - Ask mathematical questions and I'll use the calculator tool
 - I can remember our conversation context
 - Use natural language for calculations
+- Edit prompts/system_prompt.md to customize my behavior
     """
     click.echo(help_text)
